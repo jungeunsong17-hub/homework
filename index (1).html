@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>수업·숙제 관리 캘린더</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Malgun Gothic",sans-serif;background:#f4f6fb;color:#1f2937}
+main{max-width:860px;margin:auto;padding:12px}
+h1{font-size:20px}h3{margin:16px 0 8px;font-size:15px}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 1px 5px #0001}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select,input,textarea{font:inherit;font-size:14px;border:1px solid #d1d5db;border-radius:8px;padding:8px;background:#fff;color:inherit}
+button{cursor:pointer}.pri{background:#4f46e5;color:#fff;border-color:#4f46e5}
+textarea{width:100%;min-height:70px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wd{text-align:center;font-size:12px;padding:4px}
+.day{min-height:68px;padding:4px;text-align:left;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.day.cls{background:#eef2ff;border-color:#818cf8}
+.day.today{outline:2px solid #f59e0b}
+.tag{font-size:10px;border-radius:5px;padding:1px 3px;background:#4f46e5;color:#fff;white-space:nowrap}
+.tag.ok{background:#16a34a}.tag.no{background:#dc2626}.tag.wait{background:#6b7280}
+.time{font-size:10px;color:#3730a3;font-weight:bold}.item.fin{background:#f0fdf4;border-color:#86efac}
+.tag.hw{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}
+.day .tag{cursor:pointer;padding:3px 5px}
+.rm{color:#dc2626;border-color:#fca5a5}
+.sun{color:#dc2626}.sat{color:#2563eb}
+.item{border:1px solid #e5e7eb;border-radius:10px;padding:8px;margin-bottom:6px}
+.item label{display:inline-flex;gap:4px;align-items:center;margin-right:12px;font-size:14px}
+.item p{margin:0 0 6px;word-break:break-word}
+dialog{border:0;border-radius:14px;width:min(560px,95vw);max-height:90vh;padding:14px}
+dialog::backdrop{background:#0006}
+small{color:#6b7280}
+</style>
+</head>
+<body>
+<main>
+<h1>📚 수업·숙제 관리 캘린더</h1>
+<div class="card" id="nojs"><b>👀 지금은 미리보기 화면이에요</b><br><small>달력은 볼 수 있지만 입력·체크는 안 되고, 기록한 숙제는 보이지 않아요.</small></div>
+<div class="card row">
+ <select id="stu"></select>
+ <button id="del">학생 삭제</button>
+ <input id="newName" placeholder="새 학생 이름" style="flex:1;min-width:130px"><button class="pri" id="add">+ 학생 추가</button>
+ <small id="msg" style="width:100%"></small>
+</div>
+<div class="card">
+ <div class="row"><b>정규 수업 요일 (주 2회)</b><span id="days" class="row"><label><input type="checkbox">일</label><label><input type="checkbox">월</label><label><input type="checkbox" checked="">화</label><label><input type="checkbox">수</label><label><input type="checkbox" checked="">목</label><label><input type="checkbox">금</label><label><input type="checkbox">토</label></span></div>
+ <div class="row" style="margin-top:8px"><label>기본 수업 시간 <input type="time" id="defTime"></label></div>
+</div>
+<div class="card">
+ <div class="row" style="justify-content:space-between"><button id="prev">◀</button><b id="title">2026년 12월</b><button id="next">▶</button></div>
+ <p id="stat" style="text-align:center;font-size:14px">수업 10회 · 숙제 0개 · 완료 0개 (0%)</p>
+ <div class="grid" id="cal"><div class="wd sun">일</div><div class="wd ">월</div><div class="wd ">화</div><div class="wd ">수</div><div class="wd ">목</div><div class="wd ">금</div><div class="wd sat">토</div><div></div><div></div><button class="day cls"><span>1</span><span class="tag">수업</span></button><button class="day"><span>2</span></button><button class="day cls"><span>3</span><span class="tag">수업</span></button><button class="day"><span>4</span></button><button class="day"><span>5</span></button><button class="day"><span>6</span></button><button class="day"><span>7</span></button><button class="day cls"><span>8</span><span class="tag">수업</span></button><button class="day"><span>9</span></button><button class="day cls"><span>10</span><span class="tag">수업</span></button><button class="day"><span>11</span></button><button class="day"><span>12</span></button><button class="day"><span>13</span></button><button class="day"><span>14</span></button><button class="day cls"><span>15</span><span class="tag">수업</span></button><button class="day"><span>16</span></button><button class="day cls"><span>17</span><span class="tag">수업</span></button><button class="day"><span>18</span></button><button class="day"><span>19</span></button><button class="day"><span>20</span></button><button class="day"><span>21</span></button><button class="day cls"><span>22</span><span class="tag">수업</span></button><button class="day"><span>23</span></button><button class="day cls"><span>24</span><span class="tag">수업</span></button><button class="day"><span>25</span></button><button class="day"><span>26</span></button><button class="day"><span>27</span></button><button class="day"><span>28</span></button><button class="day cls"><span>29</span><span class="tag">수업</span></button><button class="day"><span>30</span></button><button class="day cls"><span>31</span><span class="tag">수업</span></button></div>
+ <p><small>날짜 빈 곳을 누르면 기록, 숙제·수업 표시를 누르면 아래에 내용이 보여요. 초록(✔)=완료, 빨강=미완료</small></p>
+</div>
+<div class="card" id="info">
+ <div class="row" style="justify-content:space-between"><b id="infoTitle">📝 내용 보기</b><button id="infoClose" hidden>닫기</button></div>
+ <p id="infoText" style="white-space:pre-wrap;word-break:break-word">캘린더의 숙제 또는 수업 표시를 누르면 여기에 내용이 나와요.</p>
+ <button id="infoEdit" hidden>✏️ 수정하기</button> <button id="infoDel" hidden>🗑️ 이 숙제 삭제</button>
+</div>
+<div class="card">
+ <button class="pri" id="shot" style="width:100%">📸 전체 화면 복사 (이미지)</button>
+ <p><small id="shotMsg"></small></p><img id="shotImg" alt="캘린더 캡처" style="width:100%" hidden>
+</div>
+</main>
+<dialog id="dlg">
+ <div class="row" style="justify-content:space-between"><b id="dt"></b><button id="close">닫기</button></div>
+ <h3>수업</h3>
+ <div class="row"><label><input type="checkbox" id="isCls"> 수업 있는 날</label><input type="time" id="time"></div>
+ <h3>수업 내용 메모</h3><textarea id="memo"></textarea>
+ <h3>숙제</h3><div id="list"></div>
+ <div class="item">
+ <div class="row"><select id="type"><option>토익</option><option>토스</option><option>오픽</option><option>토플</option><option>텝스</option><option>아이엘츠</option><option>독해</option><option>회화</option></select>
+ </div>
+ <textarea id="text" placeholder="숙제 내용" style="min-height:130px;margin:6px 0"></textarea>
+ <button class="pri" id="addHw" style="width:100%">숙제 추가</button>
+</div>
+<p><small>입력한 내용은 자동 저장됩니다.</small></p>
+</dialog>
+<script>
+const KEY='hwCalendar.v1', $=id=>document.getElementById(id), W='일월화수목금토';
+const say=t=>{$('msg').textContent=t;const d=$('dmsg');if(d)d.textContent=t};
+function sure(b){if(b.dataset.sure)return true;const t=b.textContent;b.dataset.sure=1;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{delete b.dataset.sure;b.textContent=t},3000);return false}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const newStu=name=>({id:uid(),name,week:[2,4],weekT:0,days:{}});
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!data||!data.list||!data.list.length){const s=newStu('학생 1');data={cur:s.id,list:[s]}}
+// 예전의 제목·설명 두 칸을 한 칸으로 합칩니다
+for(const s of data.list)for(const d of Object.values(s.days))for(const h of Object.values(d.hw))if('detail' in h){h.text=[h.text,h.detail].filter(Boolean).join('\n');delete h.detail}
+let view=new Date();view.setDate(1);let sel=null,warned=false;
+const S=()=>data.list.find(s=>s.id===data.cur)||data.list[0];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){if(!warned){warned=true;say('⚠️ 이 화면에서는 저장이 안 돼요. 사파리나 크롬에서 열어 주세요.')}}}
+const ymd=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const day=k=>S().days[k]||{f:{},hw:{}};
+const edit=k=>S().days[k]||(S().days[k]={f:{},hw:{}});
+const val=(k,n)=>day(k).f[n]?.v;
+const setF=(k,n,v)=>{edit(k).f[n]={v,t:Date.now()};save()};
+const isCls=k=>val(k,'cls')??S().week.includes(new Date(k+'T00:00').getDay());
+const timeOf=k=>val(k,'time')??(isCls(k)?S().time||'':'');
+const items=k=>Object.values(day(k).hw).filter(h=>!h.del);
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+function render(){
+ showInfo();
+ $('stu').replaceChildren(...data.list.map(s=>el('option',{value:s.id,textContent:s.name})));$('stu').value=S().id;$('defTime').value=S().time||'';
+ $('days').replaceChildren(...[...W].map((n,i)=>{const c=el('input',{type:'checkbox',checked:S().week.includes(i)});c.onchange=()=>{const s=S();s.week=c.checked?[...s.week,i]:s.week.filter(x=>x!==i);s.weekT=Date.now();save();render()};return el('label',{},c,n)}));
+ const y=view.getFullYear(),m=view.getMonth();$('title').textContent=`${y}년 ${m+1}월`;
+ const cells=[...W].map((n,i)=>el('div',{className:'wd '+(i==0?'sun':i==6?'sat':''),textContent:n}));
+ for(let i=0;i<new Date(y,m,1).getDay();i++)cells.push(el('div'));
+ let total=0,done=0,cls=0;const now=new Date(),today=ymd(now.getFullYear(),now.getMonth(),now.getDate());
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+  const k=ymd(y,m,d),h=items(k),n=h.filter(x=>x.done).length;
+  total+=h.length;done+=n;
+  const b=el('button',{className:'day'+(isCls(k)?' cls':'')+(k===today?' today':'')},el('span',{textContent:d}));
+  if(isCls(k)){cls++;b.append(peek(el('span',{className:'tag',textContent:'수업'}),k));if(timeOf(k))b.append(el('span',{className:'time',textContent:timeOf(k)}))}
+  for(const x of h)b.append(peek(el('span',{className:'tag hw '+(x.done?'ok':'no'),textContent:(x.done?'✔':'')+x.type}),k,x.id));
+  b.onclick=()=>{sel=k;openDay();$('dlg').showModal()};cells.push(b)}
+ $('cal').replaceChildren(...cells);
+ $('stat').textContent=`수업 ${cls}회 · 숙제 ${total}개 · 완료 ${done}개 (${total?Math.round(done/total*100):0}%)`;
+}
+// 캘린더의 숙제·수업 표시를 누르면 달력 아래에 내용을 보여줍니다
+let shown=null;
+function peek(tag,k,id){tag.onclick=e=>{e.stopPropagation();shown={k,id,s:S().id};showInfo();$('info').scrollIntoView({behavior:'smooth',block:'nearest'})};return tag}
+function showInfo(){
+ const x=shown&&shown.id&&day(shown.k).hw[shown.id];
+ if(!shown||shown.s!==S().id||(shown.id&&(!x||x.del))){shown=null;$('infoTitle').textContent='📝 내용 보기';$('infoText').textContent='캘린더의 숙제 또는 수업 표시를 누르면 여기에 내용이 나와요.';$('infoClose').hidden=$('infoEdit').hidden=$('infoDel').hidden=true;return}
+ const d=new Date(shown.k+'T00:00'),date=`${d.getMonth()+1}월 ${d.getDate()}일 (${W[d.getDay()]})`;
+ $('infoTitle').textContent=x?`${date} · ${x.type} · ${x.done?'✅ 완료':'⬜ 미완료'}`:`${date} · 수업 ${timeOf(shown.k)}`;
+ $('infoText').textContent=x?(x.text||'적은 내용이 없어요.'):(val(shown.k,'memo')||'아직 수업 메모가 없어요. 수정하기를 눌러 적어 주세요.');
+ $('infoClose').hidden=$('infoEdit').hidden=false;$('infoDel').hidden=!x;
+}
+function openDay(){
+ const d=new Date(sel+'T00:00');$('dt').textContent=`${S().name} · ${d.getMonth()+1}월 ${d.getDate()}일 (${W[d.getDay()]})`;
+ $('isCls').checked=isCls(sel);$('time').value=timeOf(sel);$('memo').value=val(sel,'memo')||'';
+ drawList();
+}
+// 한 번 누르면 바로 삭제하고, 잘못 눌렀을 때는 되돌릴 수 있습니다
+let undo=null;
+function removeHw(k,x){x.del=true;undo=x;save();drawList();render()}
+function restore(){if(!undo)return;undo.del=false;undo=null;save();drawList();render()}
+function drawList(){
+ const h=items(sel);
+ $('list').replaceChildren(...(h.length?h.map(x=>{
+  const c=el('input',{type:'checkbox',checked:!!x.done});c.onchange=()=>{x.done=c.checked;x.doneT=Date.now();save();drawList();render()};
+  const field=(tag,key,hint)=>{const i=el(tag,{value:x[key]||'',placeholder:hint});i.style.cssText='width:100%;min-height:130px;margin-bottom:6px';i.oninput=()=>{x[key]=i.value;x[key+'T']=Date.now();save()};return i};
+  const rm=el('button',{type:'button',className:'rm',textContent:'🗑️ 삭제'});rm.onclick=()=>removeHw(sel,x);
+  return el('div',{className:'item'+(x.done?' fin':'')},el('p',{textContent:x.type}),field('textarea','text','숙제 내용'),
+   el('div',{className:'row'},el('label',{},c,x.done?'✅ 완료':'미완료 (누르면 완료)'),rm))
+ }):[el('small',{textContent:'등록된 숙제가 없어요.'})]));
+ if(undo&&Object.values(day(sel).hw).includes(undo)){const u=el('button',{type:'button',id:'undo',textContent:'↩️ 방금 삭제한 숙제 되돌리기'});u.onclick=restore;u.style.cssText='width:100%;margin-bottom:6px';$('list').append(u)}
+}
+$('addHw').onclick=()=>{const t=$('text').value.trim();if(!t){$('text').placeholder='⚠️ 내용을 입력해 주세요';$('text').focus();return}const id=uid();edit(sel).hw[id]={id,type:$('type').value,text:t};$('text').value='';save();drawList();render()};
+$('isCls').onchange=e=>{setF(sel,'cls',e.target.checked);render()};
+for(const n of ['time','memo'])$(n).oninput=e=>setF(sel,n,e.target.value);
+$('close').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',render);
+$('infoDel').onclick=()=>{const k=shown.k,x=day(k).hw[shown.id];sel=k;removeHw(k,x);openDay();$('dlg').showModal()};
+$('infoClose').onclick=()=>{shown=null;showInfo()};
+$('infoEdit').onclick=()=>{sel=shown.k;openDay();$('dlg').showModal()};
+$('defTime').oninput=e=>{const s=S();s.time=e.target.value;s.timeT=Date.now();save();render()};
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+$('stu').onchange=e=>{delete $('del').dataset.sure;$('del').textContent='학생 삭제';data.cur=e.target.value;save();render()};
+$('add').onclick=()=>{const n=$('newName').value.trim();if(!n){say('이름을 먼저 입력해 주세요.');$('newName').focus();return}$('newName').value='';say(n+' 학생을 추가했어요.');const s=newStu(n);data.list.push(s);data.cur=s.id;save();render()};
+$('del').onclick=()=>{if(!sure($('del')))return;delete $('del').dataset.sure;$('del').textContent='학생 삭제';data.list=data.list.filter(s=>s.id!==S().id);if(!data.list.length)data.list=[newStu('학생 1')];data.cur=data.list[0].id;save();render()};
+// 이번 달 달력과 숙제 내용 전체를 한 장의 이미지로 그립니다
+function draw(){
+ const y=view.getFullYear(),m=view.getMonth(),W7=700,cw=96,x0=14,first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();
+ const c=el('canvas'),g=c.getContext('2d'),font=(n,b)=>g.font=(b?'bold ':'')+n+'px sans-serif';
+ const wrap=(t,w)=>{const out=[];for(const line of t.split('\n')){let cur='';for(const ch of line){if(cur&&g.measureText(cur+ch).width>w){out.push(cur);cur=ch}else cur+=ch}out.push(cur)}return out};
+ const keys=Array.from({length:last},(_,i)=>ymd(y,m,i+1));
+ const rows=[];for(let i=-first;i<last;i+=7)rows.push(Array.from({length:7},(_,j)=>keys[i+j]));
+ const hs=rows.map(w=>Math.max(80,...w.map(k=>k?52+items(k).length*20:0)));
+ font(15);const list=[];
+ for(const k of keys){const memo=val(k,'memo'),h=items(k);
+  if(memo)list.push({t:`${+k.slice(8)}일 · 수업 메모`,l:wrap(memo,640)});
+  for(const x of h)list.push({t:`${+k.slice(8)}일 · ${x.type} · ${x.done?'✅ 완료':'⬜ 미완료'}`,l:wrap(x.text||'',640)})}
+ const H=110+hs.reduce((a,b)=>a+b,0)+list.reduce((a,i)=>a+38+i.l.length*22,0)+20;
+ c.width=W7;c.height=H;g.textBaseline='top';
+ const box=(x,Y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,Y,w,h)},text=(t,x,Y,col='#1f2937')=>{g.fillStyle=col;g.fillText(t,x,Y)};
+ box(0,0,W7,H,'#fff');font(22,true);text(`${S().name} · ${y}년 ${m+1}월`,x0,18);
+ font(14);text($('stat').textContent,x0,52);[...W].forEach((n,i)=>text(n,x0+i*cw+40,82));
+ let Y=104;
+ rows.forEach((w,ri)=>{w.forEach((k,i)=>{if(!k)return;const x=x0+i*cw;box(x,Y,cw-3,hs[ri]-3,isCls(k)?'#e0e7ff':'#f3f4f6');
+  font(15,true);text(String(+k.slice(8)),x+6,Y+5);
+  if(isCls(k)){font(11,true);text('수업 '+timeOf(k),x+6,Y+27,'#3730a3')}
+  items(k).forEach((h,n)=>{box(x+4,Y+46+n*20,cw-11,18,h.done?'#16a34a':'#dc2626');font(11,true);text((h.done?'✔':'')+h.type,x+8,Y+49+n*20,'#fff')})});Y+=hs[ri]});
+ for(const i of list){Y+=12;font(16,true);text(i.t,x0,Y);Y+=26;font(15);for(const l of i.l){text(l,x0+10,Y);Y+=22}}
+ return c;
+}
+$('shot').onclick=async()=>{
+ const c=draw();$('shotImg').src=c.toDataURL('image/png');$('shotImg').hidden=false;
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(ok=>c.toBlob(ok,'image/png'))})]);
+  $('shotMsg').textContent='✅ 복사했어요. 카카오톡에 붙여넣어 보내세요.'}
+ catch(e){$('shotMsg').textContent='아래 이미지를 길게 눌러 복사하거나 저장해 주세요. (컴퓨터는 오른쪽 클릭)'}
+};
+$('stu').addEventListener('change',()=>$('shotImg').hidden=true);
+render();$('nojs').remove();
+</script>
+</body>
+</html>
